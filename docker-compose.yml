@@ -12,17 +12,34 @@ services:
       - postgres
       - redis
 
+  frontend:
+    image: node:22
+    working_dir: /var/www
+    volumes:
+      - ./src:/var/www
+      - frontend_node_modules:/var/www/node_modules
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0
+
   postgres:
     image: postgres:13
     container_name: postgread
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=taskmanager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskmanager
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   redis:
     image: redis:6.0
     container_name: redis
     ports:
       - "6379:6379"
+
+volumes:
+  frontend_node_modules:
+  postgres_data:
